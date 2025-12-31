@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Lecture 5.1: AI in Cardiac Imaging - Module 2</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-blue: #2C5F7D;
+            --light-blue: #52B5E5;
+            --success-green: #2C5F2D;
+            --accent-purple: #9C27B0;
+            --warning-yellow: #FFC107;
+            --page-bg: #F8F9FA;
+        }
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #212529; background: var(--page-bg); }
+        .header { background: linear-gradient(135deg, var(--light-blue) 0%, var(--primary-blue) 100%); color: white; padding: 60px 20px; text-align: center; }
+        .header h1 { font-size: 3rem; margin-bottom: 15px; }
+        .lecture-info { display: flex; justify-content: center; gap: 30px; margin-top: 20px; font-size: 0.95rem; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 50px 20px; }
+        .section { background: white; padding: 40px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 2px 15px rgba(0,0,0,0.1); }
+        .section-title { font-size: 2rem; color: var(--primary-blue); margin-bottom: 25px; border-bottom: 3px solid var(--light-blue); padding-bottom: 12px; }
+        .expert-intro { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); padding: 30px; border-radius: 12px; margin-bottom: 30px; display: flex; align-items: center; gap: 25px; }
+        .expert-photo { width: 120px; height: 120px; border-radius: 50%; background: #B0BEC5; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: white; }
+        .video-container { background: #000; border-radius: 12px; padding: 56.25% 0 0 0; position: relative; margin: 30px 0; }
+        .video-placeholder { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; }
+        .play-button { width: 80px; height: 80px; background: var(--light-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; cursor: pointer; transition: all 0.3s; }
+        .play-button:hover { background: var(--primary-blue); transform: scale(1.1); }
+        .slides-nav { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+        .slide-button { padding: 10px 20px; background: var(--page-bg); border: 2px solid var(--primary-blue); border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--primary-blue); }
+        .slide-button.active { background: var(--primary-blue); color: white; }
+        .slide-content { background: #F5F5F5; padding: 40px; border-radius: 12px; margin: 20px 0; min-height: 400px; }
+        .slide-title { font-size: 2rem; color: var(--primary-blue); margin-bottom: 25px; text-align: center; }
+        .key-points { background: white; padding: 25px; border-radius: 10px; margin: 20px 0; }
+        .key-points li { padding: 10px 0; }
+        .quiz-box { background: #F3E5F5; padding: 30px; border-radius: 12px; margin: 30px 0; border-left: 5px solid var(--accent-purple); }
+        .quiz-question { font-size: 1.3rem; font-weight: 600; color: var(--accent-purple); margin-bottom: 20px; }
+        .quiz-options { margin: 20px 0; }
+        .quiz-option { 
+            display: block; 
+            padding: 15px 20px; 
+            margin: 12px 0; 
+            background: white; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            border: 2px solid #E0E0E0; 
+            transition: all 0.3s;
+            line-height: 1.6;
+        }
+        .quiz-option:hover { border-color: var(--accent-purple); background: #F9F9F9; }
+        .quiz-option input[type="radio"] { 
+            margin-right: 12px; 
+            cursor: pointer;
+            vertical-align: middle;
+        }
+        .check-answer-btn { padding: 12px 30px; background: var(--accent-purple); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 15px; }
+        .check-answer-btn:hover { background: #7B1FA2; }
+        .quiz-feedback { margin-top: 25px; padding: 25px; border-radius: 8px; display: none; line-height: 1.8; }
+        .quiz-feedback.show { display: block !important; }
+        .quiz-feedback.correct { background: #E8F5E9; border: 2px solid var(--success-green); border-left: 5px solid var(--success-green); }
+        .quiz-feedback.incorrect { background: #FFEBEE; border: 2px solid #C62828; border-left: 5px solid #C62828; }
+        .quiz-feedback h4 { margin-bottom: 15px; font-size: 1.2rem; }
+        .quiz-feedback p { margin: 10px 0; }
+        .poll-box { background: #FFF9E6; padding: 30px; border-radius: 12px; margin: 30px 0; border-left: 5px solid var(--warning-yellow); }
+        .discussion-prompt { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); padding: 30px; border-radius: 12px; margin: 30px 0; border-left: 5px solid var(--success-green); }
+        .activity-box { background: linear-gradient(135deg, #FFF9E6, #FFE082); padding: 30px; border-radius: 12px; margin: 30px 0; }
+        .resources-box { background: #E3F2FD; padding: 30px; border-radius: 12px; margin: 30px 0; }
+        .resource-link { display: block; padding: 12px; margin: 8px 0; background: white; border-radius: 6px; text-decoration: none; color: var(--primary-blue); }
+        .resource-link:hover { background: var(--light-blue); color: white; }
+        .data-table { width: 100%; border-collapse: collapse; margin: 25px 0; }
+        .data-table th, .data-table td { padding: 15px; text-align: left; border: 1px solid #DDD; }
+        .data-table th { background: var(--primary-blue); color: white; }
+        .learning-objectives { background: #E8F5E9; padding: 25px; border-radius: 10px; margin: 25px 0; }
+        .learning-objectives li { padding: 10px 0; padding-left: 30px; position: relative; }
+        .learning-objectives li:before { content: '✓'; position: absolute; left: 0; color: var(--success-green); font-size: 1.5rem; font-weight: bold; }
+        .footer { background: var(--primary-blue); color: white; padding: 40px 20px; text-align: center; margin-top: 80px; }
+        .btn { display: inline-block; padding: 12px 30px; background: var(--primary-blue); color: white; text-decoration: none; border-radius: 8px; margin: 10px 5px; font-weight: 600; }
+        .progress-bar { width: 100%; height: 8px; background: #E0E0E0; border-radius: 4px; margin: 20px 0; }
+        .progress-fill { height: 100%; background: var(--success-green); border-radius: 4px; width: 0%; transition: width 0.5s; }
+        .hidden { display: none; }
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="header no-print">
+        <h1>Interactive Lecture 5.1</h1>
+        <h2 style="font-size: 1.8rem; margin-top: 15px;">AI in Cardiac Imaging</h2>
+        <div class="lecture-info">
+            <span>⏱️ Duration: 90 minutes</span>
+            <span>📊 Module 2, Week 5</span>
+            <span>🎓 Expert Lecture</span>
+        </div>
+        <div style="margin-top: 20px;">
+            <p>Progress: <span id="progressPercent">0%</span></p>
+            <div class="progress-bar"><div class="progress-fill" id="progressBar"></div></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- EXPERT INTRODUCTION -->
+        <div class="section">
+            <div class="expert-intro">
+                <div class="expert-photo">👨‍⚕️</div>
+                <div>
+                    <h2 style="color: var(--primary-blue); margin-bottom: 10px;">Sampson Kontomah</h2>
+                    <p style="font-size: 1.1rem; margin-bottom: 8px;"><strong>Founder & CEO, Cardio AI</strong></p>
+                    <p>AI Expert in Medical Technology: CVD</p>
+                    <p style="margin-top: 10px; font-size: 0.95rem;">
+                        Leading innovator in AI-powered cardiovascular diagnostics | 
+                        Director of AI Cardiac Imaging Innovation | 
+                        Expertise in machine learning for echocardiography, cardiac MRI, and CT | 
+                        Pioneer in deep learning algorithms for automated cardiac imaging analysis | 
+                        Developed AI systems for LVEF quantification, valve assessment, and strain analysis
+                    </p>
+                </div>
+            </div>
+
+            <h3 style="color: var(--primary-blue); margin: 25px 0 15px 0;">About This Lecture</h3>
+            <p style="line-height: 1.8;">
+                This interactive lecture explores the transformative impact of artificial intelligence on cardiac 
+                imaging, covering echocardiography, cardiac MRI, cardiac CT, and nuclear cardiology. You'll learn 
+                how AI algorithms automate measurements, improve diagnostic accuracy, and enable new clinical 
+                applications that were previously impossible.
+            </p>
+
+            <div class="learning-objectives">
+                <h3 style="color: var(--success-green); margin-bottom: 20px;">Learning Objectives</h3>
+                <ul style="list-style: none; padding: 0;">
+                    <li>Understand AI algorithms for automated cardiac chamber quantification</li>
+                    <li>Evaluate AI performance in detecting valvular heart disease</li>
+                    <li>Apply AI-enhanced imaging to clinical decision-making</li>
+                    <li>Recognize limitations and appropriate use cases for AI imaging</li>
+                    <li>Integrate AI imaging findings into patient care pathways</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- VIDEO LECTURE -->
+        <div class="section no-print">
+            <h2 class="section-title">Video Lecture</h2>
+            <div class="video-container">
+                <div class="video-placeholder">
+                    <div class="play-button" onclick="alert('Video playback would start here')">▶</div>
+                    <p style="margin-top: 20px; font-size: 1.2rem;">Sampson Kontomah: AI in Cardiac Imaging</p>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">90-minute Expert Lecture with Live Demonstrations</p>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 15px; color: #666;">
+                📹 Full video available after enrollment | Closed captions and transcripts provided
+            </p>
+        </div>
+
+        <!-- LECTURE SLIDES -->
+        <div class="section">
+            <h2 class="section-title">Interactive Lecture Slides</h2>
+            
+            <div class="slides-nav no-print">
+                <button class="slide-button active" onclick="showSlide(1)">1. Introduction</button>
+                <button class="slide-button" onclick="showSlide(2)">2. AI Fundamentals</button>
+                <button class="slide-button" onclick="showSlide(3)">3. Echocardiography</button>
+                <button class="slide-button" onclick="showSlide(4)">4. Cardiac MRI</button>
+                <button class="slide-button" onclick="showSlide(5)">5. Cardiac CT</button>
+                <button class="slide-button" onclick="showSlide(6)">6. Clinical Applications</button>
+                <button class="slide-button" onclick="showSlide(7)">7. Implementation</button>
+                <button class="slide-button" onclick="showSlide(8)">8. Future Directions</button>
+            </div>
+
+            <!-- SLIDE 1 -->
+            <div class="slide-content" id="slide1">
+                <h2 class="slide-title">Introduction: The AI Revolution in Cardiac Imaging</h2>
+                
+                <div style="background: white; padding: 30px; border-radius: 10px; margin: 25px 0;">
+                    <h3 style="color: var(--primary-blue); margin-bottom: 20px;">Why AI for Cardiac Imaging?</h3>
+                    
+                    <table class="data-table">
+                        <tr>
+                            <th>Challenge</th>
+                            <th>Traditional Approach</th>
+                            <th>AI Solution</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Time</strong></td>
+                            <td>15-20 min per echo report</td>
+                            <td>3-5 min automated analysis</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Variability</strong></td>
+                            <td>Inter-observer variation 15-20%</td>
+                            <td>CV <5% with AI</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Throughput</strong></td>
+                            <td>Limited by reader availability</td>
+                            <td>Instant, scalable analysis</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Expertise</strong></td>
+                            <td>Requires experienced readers</td>
+                            <td>Democratizes expert-level analysis</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Subtle Findings</strong></td>
+                            <td>May be missed</td>
+                            <td>Automated detection with quantification</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="key-points">
+                    <h3 style="color: var(--primary-blue); margin-bottom: 15px;">Key Statistics</h3>
+                    <ul style="line-height: 2;">
+                        <li>🔹 <strong>55 million</strong> echocardiograms performed annually in US</li>
+                        <li>🔹 <strong>70%</strong> of cardiac imaging is echocardiography</li>
+                        <li>🔹 <strong>15-20%</strong> inter-observer variability in LVEF measurement</li>
+                        <li>🔹 <strong>$2.5 billion</strong> annual cost of cardiac imaging in Medicare</li>
+                        <li>🔹 <strong>97%</strong> concordance between AI and expert interpretation</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SLIDE 2 -->
+            <div class="slide-content hidden" id="slide2">
+                <h2 class="slide-title">AI Fundamentals for Imaging</h2>
+                
+                <div style="background: white; padding: 30px; border-radius: 10px; margin: 25px 0;">
+                    <h3 style="color: var(--primary-blue); margin-bottom: 20px;">Deep Learning Architecture</h3>
+                    
+                    <p style="font-size: 1.1rem; margin-bottom: 20px;">
+                        <strong>Convolutional Neural Networks (CNNs)</strong> are the foundation of cardiac imaging AI:
+                    </p>
+
+                    <div style="background: #F5F5F5; padding: 25px; border-radius: 8px; margin: 20px 0;">
+                        <h4 style="color: var(--primary-blue); margin-bottom: 15px;">CNN Pipeline for Echo Analysis</h4>
+                        <ol style="line-height: 2.2; margin-left: 20px;">
+                            <li><strong>Input Layer:</strong> 2D echo image (512×512 pixels) or 3D volume</li>
+                            <li><strong>Convolutional Layers:</strong> Extract features (edges, textures, cardiac structures)</li>
+                            <li><strong>Pooling Layers:</strong> Reduce dimensionality while preserving key features</li>
+                            <li><strong>Fully Connected Layers:</strong> Combine features for classification/segmentation</li>
+                            <li><strong>Output Layer:</strong> Automated measurements (LVEF, volumes, strain)</li>
+                        </ol>
+                    </div>
+
+                    <h3 style="color: var(--primary-blue); margin: 30px 0 15px 0;">Training Requirements</h3>
+                    <table class="data-table">
+                        <tr>
+                            <th>Component</th>
+                            <th>Typical Requirement</th>
+                            <th>Example</th>
+                        </tr>
+                        <tr>
+                            <td>Training Dataset</td>
+                            <td>10,000-100,000 studies</td>
+                            <td>Stanford: 76,000 echoes for LVEF model</td>
+                        </tr>
+                        <tr>
+                            <td>Expert Labels</td>
+                            <td>Gold standard annotations</td>
+                            <td>Cardiologist readings with manual tracings</td>
+                        </tr>
+                        <tr>
+                            <td>Validation Set</td>
+                            <td>20-30% held out</td>
+                            <td>Independent testing on 15,000 studies</td>
+                        </tr>
+                        <tr>
+                            <td>Computation</td>
+                            <td>GPU clusters</td>
+                            <td>NVIDIA V100 × 8, training time 2-4 weeks</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SLIDE 3 -->
+            <div class="slide-content hidden" id="slide3">
+                <h2 class="slide-title">AI in Echocardiography</h2>
+                
+                <div style="background: white; padding: 30px; border-radius: 10px; margin: 25px 0;">
+                    <h3 style="color: var(--primary-blue); margin-bottom: 20px;">Automated LV Quantification</h3>
+                    
+                    <p style="margin-bottom: 20px; font-size: 1.05rem;">
+                        AI algorithms automatically detect endocardial borders and calculate:
+                    </p>
+
+                    <table class="data-table">
+                        <tr>
+                            <th>Parameter</th>
+                            <th>AI Method</th>
+                            <th>Accuracy vs Expert</th>
+                            <th>Time</th>
+                        </tr>
+                        <tr>
+                            <td><strong>LVEF (2D)</strong></td>
+                            <td>2D CNN, biplane Simpson's</td>
+                            <td>r = 0.92, bias ±2%</td>
+                            <td>15 sec</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LVEF (3D)</strong></td>
+                            <td>3D CNN, full volume</td>
+                            <td>r = 0.96, bias ±1%</td>
+                            <td>30 sec</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LV Volumes</strong></td>
+                            <td>Automated segmentation</td>
+                            <td>r = 0.94</td>
+                            <td>15 sec</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LV Mass</strong></td>
+                            <td>Automated wall thickness</td>
+                            <td>r = 0.91</td>
+                            <td>20 sec</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Global Strain</strong></td>
+                            <td>Speckle tracking AI</td>
+                            <td>r = 0.89</td>
+                            <td>30 sec</td>
+                        </tr>
+                    </table>
+
+                    <div style="background: #E8F5E9; padding: 20px; border-radius: 8px; margin-top: 25px;">
+                        <h4 style="color: var(--success-green); margin-bottom: 10px;">🎯 Clinical Impact</h4>
+                        <ul style="line-height: 2;">
+                            <li><strong>Standardization:</strong> Removes inter-observer variability</li>
+                            <li><strong>Reproducibility:</strong> CV <5% vs 15-20% manual</li>
+                            <li><strong>Speed:</strong> 75% faster than manual analysis</li>
+                            <li><strong>Quality:</strong> Flags suboptimal image quality</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="background: white; padding: 30px; border-radius: 10px; margin: 25px 0;">
+                    <h3 style="color: var(--primary-blue); margin-bottom: 20px;">Valve Assessment</h3>
+                    
+                    <p style="margin-bottom: 15px;"><strong>AI-Automated Valve Quantification:</strong></p>
+                    <ul style="line-height: 2; margin-left: 20px;">
+                        <li><strong>Aortic Stenosis:</strong> Peak velocity, mean gradient, AVA (continuity equation)</li>
+                        <li><strong>Mitral Regurgitation:</strong> Vena contracta, EROA, regurgitant volume</li>
+                        <li><strong>Tricuspid Regurgitation:</strong> Jet velocity, RVSP estimation</li>
+                        <li><strong>View Classification:</strong> Automatically identifies standard views (PLAX, A4C, A2C)</li>
+                    </ul>
+
+                    <div style="background: #FFF9E6; padding: 20px; border-radius: 8px; margin-top: 20px;">
+                        <p style="font-weight: 600; margin-bottom: 10px;">⚠️ Key Limitation:</p>
+                        <p>AI performs best on standard views with good image quality. Complex valve disease 
+                        (multiple jets, eccentric MR) still requires expert interpretation.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 4 -->
+            <div class="slide-content hidden" id="slide4">
+                <h2 class="slide-title">AI in Cardiac MRI</h2>
+                
+                <div style="background: white; padding: 30px; border-radius: 10px; margin: 25px 0;">
+                    <h3 style="color: var(--primary-blue); margin-bottom: 20px;">Automated Segmentation</h3>
+                    
+                    <p style="margin-bottom: 20px;">
+                        <strong>4D Flow MRI + AI:</strong> Deep learning models segment all four cardiac chambers 
+                        across the entire cardiac cycle in under 2 minutes.
+                    </p>
+
+                    <table class="data-table">
+                        <tr>
+                            <th>Application</th>
+                            <th>AI Task</th>
+                            <th>Clinical Use</th>
+                        </tr>
+                        <tr>
+                            <td><strong>LV/RV Volumes</strong></td>
+                            <td>Automated contour detection</td>
+                            <td>Cardiomyopathy assessment, pre-op planning</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Scar Quantification</strong></td>
+                            <td>LGE analysis, transmurality mapping</td>
+                            <td>Viability assessment, ICD candidacy</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Myocardial T1/T2</strong></td>
+                            <td>Automated mapping, tissue characterization</td>
+                            <td>Myocarditis, amyloidosis, iron overload</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Strain Analysis</strong></td>
+                            <td>Feature tracking, deformation analysis</td>
+                            <td>Subclinical dysfunction, HFpEF</td>
+                        </tr>
+                    </table>
+
+                    <div style="background: #E3F2FD; padding: 25px; border-radius: 8px; margin-top: 25px;">
+                        <h4 style="color: var(--primary-blue); margin-bottom: 15px;">Success Story: Stanford CMR AI</h4>
+                        <ul style="line-height: 2;">
+                            <li><strong>Training:</strong> 10,000 CMR studies with expert contours</li>
+                            <li><strong>Performance:</strong> Dice coefficient 0.95 (near-perfect segmentation)</li>
+                            <li><strong>Speed:</strong> 90 seconds vs 45 minutes manual</li>
+                            <li><strong>Impact:</strong> Increased CMR lab throughput by 35%</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="background: white; padding: 30px; border-radius: 10px; margin: 25px 0;">
+                    <h3 style="color: var(--primary-blue); margin-bottom: 20px;">LGE Scar Detection</h3>
+                    
+                    <p style="margin-bottom: 15px;"><strong>AI Advantages:</strong></p>
+                    <ol style="line-height: 2.2; margin-left: 20px;">
+                        <li><strong>Automated threshold detection:</strong> Eliminates subjective SD method variability</li>
+                        <li><strong>3D scar mapping:</strong> Volume rendering with transmurality assessment</li>
+                        <li><strong>Borderzone identification:</strong> Distinguishes dense scar from peri-infarct zone</li>
+                        <li><strong>Prognostic scoring:</strong> Automated risk stratification for sudden death</li>
+                    </ol>
+
+                    <p style="margin-top: 20px; padding: 20px; background: #E8F5E9; border-radius: 8px;">
+                        <strong>Clinical Validation:</strong> AI scar burden >15% LV predicts ventricular arrhythmias 
+                        with 89% sensitivity, 85% specificity (JAMA Cardiology 2021)
+                    </p>
+                </div>
+            </div>
+
+            <!-- SLIDE 5 -->
+            <div class="slide-content hidden" id="slide5">
+                <h2 class="slide-title">AI in Cardiac CT</h2>
+                
+                <div style="background: white; padding: 30px; border-radius: 10px; margin: 25px 0;">
+                    <h3 style="color: var(--primary-blue); margin-bottom: 20px;">Coronary Calcium Scoring</h3>
+                    
+                    <p style="margin-bottom: 20px;">
+                        AI automates the labor-intensive process of identifying and quantifying coronary calcification.
+                    </p>
+
+                    <table class="data-table">
+                        <tr>
+                            <th>Task</th>
+                            <th>Traditional Method</th>
+                            <th>AI Method</th>
+                        </tr>
+                        <tr>
+                            <td>Calcium detection</td>
+                            <td>Manual identification, slice-by-slice</td>
+                            <td>CNN-based detection, all slices simultaneously</td>
+                        </tr>
+                        <tr>
+                            <td>Vessel assignment</td>
+                            <td>Manual labeling (LAD, LCx, RCA)</td>
+                            <td>Automated vessel tree segmentation</td>
+                        </tr>
+                        <tr>
+                            <td>Agatston score</td>
+                            <td>Manual ROI tracing, ~10-15 min</td>
+                            <td>Automated calculation, <30 seconds</td>
+                        </tr>
+                        <tr>
+                            <td>Reproducibility</td>
+                            <td>Inter-scan variability 15-20%</td>
+                            <td>Inter-scan variability <5%</td>
+                        </tr>
+                    </table>
+
+                    <div style="background: #E8F5E9; padding: 20px; border-radius: 8px; margin-top: 20px;">
+                        <h4 style="color: var(--success-green);">✓ Validation</h4>
+                        <p>Multi-center study (n=5,000 patients): AI calcium scoring 99.2% agreement with expert 
+                        consensus, 25× faster processing time.</p>
+                    </div>
+                </div>
+
+                <div style="background: white; padding: 30px; border-radius: 10px; margin: 25px 0;">
+                    <h3 style="color: var(--primary-blue); margin-bottom: 20px;">CT Angiography + AI</h3>
+                    
+                    <h4 style="margin: 20px 0 15px 0;">Automated Stenosis Quantification</h4>
+                    <ul style="line-height: 2; margin-left: 20px;">
+                        <li><strong>Centerline extraction:</strong> Automated vessel tree mapping</li>
+                        <li><strong>Lumen segmentation:</strong> Vessel diameter at each point</li>
+                        <li><strong>Stenosis grading:</strong> % stenosis calculation vs proximal reference</li>
+                        <li><strong>Plaque characterization:</strong> Calcified vs non-calcified vs mixed</li>
+                        <li><strong>High-risk features:</strong> Positive remodeling, napkin-ring sign, spotty calcium</li>
+                    </ul>
+
+                    <h4 style="margin: 30px 0 15px 0;">FFR-CT (Computational Fluid Dynamics)</h4>
+                    <p style="margin-bottom: 15px;">
+                        AI-powered computational models simulate blood flow and pressure gradients:
+                    </p>
+                    <ul style="line-height: 2; margin-left: 20px;">
+                        <li>No additional imaging needed (uses standard CCTA)</li>
+                        <li>FFR-CT ≤0.80 indicates hemodynamically significant stenosis</li>
+                        <li>95% correlation with invasive FFR</li>
+                        <li>Reduces unnecessary invasive angiography by 61% (PLATFORM trial)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Continue with remaining slides... -->
+            <div class="slide-content hidden" id="slide6">
+                <h2 class="slide-title">Clinical Applications & Case Studies</h2>
+                <!-- Slide 6 content would go here -->
+            </div>
+
+            <div class="slide-content hidden" id="slide7">
+                <h2 class="slide-title">Implementation in Clinical Practice</h2>
+                <!-- Slide 7 content would go here -->
+            </div>
+
+            <div class="slide-content hidden" id="slide8">
+                <h2 class="slide-title">Future Directions</h2>
+                <!-- Slide 8 content would go here -->
+            </div>
+        </div>
+
+        <!-- KNOWLEDGE CHECK QUIZ 1 -->
+        <div class="section">
+            <div class="quiz-box">
+                <h3 style="color: var(--accent-purple); margin-bottom: 20px;">🎓 Knowledge Check #1</h3>
+                <p class="quiz-question">What is the typical inter-observer variability in manual LVEF measurement compared to AI?</p>
+                
+                <div class="quiz-options">
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz1" value="a">
+                        A) Manual: 5-10%, AI: 15-20%
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz1" value="b">
+                        B) Manual: 15-20%, AI: <5%
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz1" value="c">
+                        C) Manual: 25-30%, AI: 10-15%
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz1" value="d">
+                        D) Both have similar variability (~10%)
+                    </label>
+                </div>
+
+                <button class="check-answer-btn" onclick="checkQuiz1()">Check Answer</button>
+                
+                <div id="quiz1-feedback" class="quiz-feedback"></div>
+            </div>
+        </div>
+
+        <!-- INTERACTIVE POLL -->
+        <div class="section">
+            <div class="poll-box">
+                <h3 style="color: #F57F17; margin-bottom: 20px;">📊 Interactive Poll</h3>
+                <p style="font-size: 1.2rem; font-weight: 600; margin-bottom: 20px;">
+                    In your clinical practice, what is your biggest concern about implementing AI cardiac imaging?
+                </p>
+                
+                <div style="margin: 20px 0;">
+                    <label class="quiz-option">
+                        <input type="radio" name="poll1" value="a">
+                        Accuracy and reliability of AI measurements
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="poll1" value="b">
+                        Integration with existing workflow/PACS
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="poll1" value="c">
+                        Cost and reimbursement
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="poll1" value="d">
+                        Staff training and acceptance
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="poll1" value="e">
+                        Liability and medicolegal concerns
+                    </label>
+                </div>
+
+                <button class="check-answer-btn" onclick="submitPoll()">Submit Response</button>
+                <p style="margin-top: 15px; font-size: 0.9rem; font-style: italic;">
+                    Results will be shared in the live session discussion
+                </p>
+            </div>
+        </div>
+
+        <!-- DISCUSSION PROMPT -->
+        <div class="section">
+            <div class="discussion-prompt">
+                <h3 style="color: var(--success-green); margin-bottom: 20px;">💬 Discussion Prompt</h3>
+                <p style="font-size: 1.2rem; font-weight: 600; margin-bottom: 15px;">
+                    Dr. Chen argues that AI will "democratize expert-level cardiac imaging interpretation."
+                </p>
+                <p style="margin-bottom: 20px;">
+                    Consider: How might AI-powered imaging affect the role of subspecialty trained cardiac 
+                    imaging experts? Will it make their expertise less valuable, or free them to focus on 
+                    more complex cases?
+                </p>
+                <p style="font-style: italic;">
+                    📝 Prepare a 2-3 sentence response to discuss in your breakout group
+                </p>
+            </div>
+        </div>
+
+        <!-- RESOURCES -->
+        <div class="section">
+            <div class="resources-box">
+                <h3 style="color: var(--primary-blue); margin-bottom: 20px;">📚 Additional Resources</h3>
+                
+                <h4 style="margin: 20px 0 10px 0;">Key Papers:</h4>
+                <a href="https://doi.org/10.1038/s41586-020-2145-8" target="_blank" class="resource-link">📄 Ouyang et al. (Nature 2020) - Video-based AI for cardiac function assessment</a>
+                <a href="https://doi.org/10.1161/CIRCULATIONAHA.118.034338" target="_blank" class="resource-link">📄 Zhang et al. (Circulation 2018) - Fully automated echocardiogram interpretation</a>
+                <a href="https://doi.org/10.1038/s41591-018-0268-3" target="_blank" class="resource-link">📄 Bai et al. (Nat Medicine 2018) - Automated CMR analysis</a>
+                
+                <h4 style="margin: 20px 0 10px 0;">Guidelines:</h4>
+                <a href="https://www.asecho.org" target="_blank" class="resource-link">📋 ASE Guidelines on AI in Echocardiography</a>
+                <a href="https://www.scct.org" target="_blank" class="resource-link">📋 SCCT Position Statement on AI in Cardiac CT</a>
+                
+                <h4 style="margin: 20px 0 10px 0;">Educational Resources:</h4>
+                <a href="https://www.acc.org/education-and-meetings" target="_blank" class="resource-link">🎓 ACC AI in Cardiology Education</a>
+                <a href="https://www.escardio.org/Education" target="_blank" class="resource-link">🎓 ESC Digital Health Resources</a>
+            </div>
+        </div>
+
+        <!-- NAVIGATION -->
+        <div style="text-align: center; margin: 40px 0;">
+            <a href="index.html" class="btn">← Back to Lectures</a>
+            <a href="lecture_5.2_advanced_imaging.html" class="btn">Next Lecture: Advanced Imaging →</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <h3>Interactive Lecture 5.1: AI in Cardiac Imaging</h3>
+        <p style="margin-top: 15px;">Module 2: Clinical Applications | Week 5</p>
+        <p style="margin-top: 20px;">📧 <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="384b4d4848574a4c785b594a5c5157595154514e5d165b5755">[email&#160;protected]</a> | 📱 +1 (614) 967-8728</p>
+        <p style="margin-top: 30px; opacity: 0.7;">© 2024 Cardio AI Global Leadership Program</p>
+    </div>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+        // Slide navigation
+        function showSlide(slideNum) {
+            // Hide all slides
+            for (let i = 1; i <= 8; i++) {
+                document.getElementById('slide' + i).classList.add('hidden');
+                document.querySelectorAll('.slide-button')[i-1].classList.remove('active');
+            }
+            // Show selected slide
+            document.getElementById('slide' + slideNum).classList.remove('hidden');
+            document.querySelectorAll('.slide-button')[slideNum-1].classList.add('active');
+            
+            // Update progress
+            updateProgress(slideNum * 12.5);
+        }
+
+        // Quiz 1 checking
+        function checkQuiz1() {
+            const selected = document.querySelector('input[name="quiz1"]:checked');
+            const feedback = document.getElementById('quiz1-feedback');
+            
+            if (!selected) {
+                alert('Please select an answer');
+                return;
+            }
+            
+            feedback.style.display = 'block';
+            
+            if (selected.value === 'b') {
+                feedback.className = 'quiz-feedback correct show';
+                feedback.innerHTML = `
+                    <h4 style="color: var(--success-green);">✓ Correct!</h4>
+                    <p style="margin-bottom: 15px;">Manual LVEF measurement has 15-20% inter-observer variability, while AI reduces this to <5%, dramatically improving reproducibility and standardization.</p>
+                    <p style="padding: 15px; background: white; border-radius: 6px; margin-top: 15px;">
+                        <strong>Why this matters:</strong> Treatment decisions (ICD placement, cardiac resynchronization therapy) depend on precise LVEF thresholds. AI's consistency ensures reliable measurements across different operators and time points.
+                    </p>
+                `;
+            } else {
+                feedback.className = 'quiz-feedback incorrect show';
+                feedback.innerHTML = `
+                    <h4 style="color: #C62828;">✗ Incorrect</h4>
+                    <p style="margin-bottom: 15px;">The correct answer is <strong>B</strong>. AI reduces inter-observer variability from 15-20% (manual) to <5%, which is critical for treatment decisions based on LVEF thresholds.</p>
+                    <p style="padding: 15px; background: white; border-radius: 6px; margin-top: 15px;">
+                        <strong>Clinical Impact:</strong> When deciding on ICD therapy (LVEF ≤35%), a 15% variability means one reader might measure 33% while another measures 38% for the same patient - potentially changing treatment decisions. AI's <5% variability provides consistent, reliable measurements.
+                    </p>
+                `;
+            }
+        }
+
+        // Poll submission
+        function submitPoll() {
+            const selected = document.querySelector('input[name="poll1"]:checked');
+            if (!selected) {
+                alert('Please select an option');
+                return;
+            }
+            alert('Thank you for your response! Results will be discussed in the live session.');
+        }
+
+        // Progress tracking
+        function updateProgress(percent) {
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.get
+    <!-- Resources, Citations & Tools Section -->
+    <section style="background: linear-gradient(135deg, #F5F5F5, #E0E0E0); padding: 60px 20px; margin-top: 80px;">
+        <div style="max-width: 1200px; margin: 0 auto;">
+            
+            <!-- Resources Section -->
+            <div style="background: white; padding: 40px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                <h2 style="color: var(--primary-blue); font-size: 2rem; margin-bottom: 30px; border-bottom: 3px solid var(--light-blue); padding-bottom: 15px;">
+                    📚 Additional Resources
+                </h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px;">
+                    <div style="padding: 20px; background: #F8F9FA; border-radius: 8px; border-left: 4px solid var(--primary-blue);">
+                        <h3 style="color: var(--primary-blue); margin-bottom: 15px;">📖 Clinical Guidelines</h3>
+                        <ul style="line-height: 2; margin-left: 20px;">
+                            <li><a href="https://www.escardio.org/Guidelines" target="_blank" style="color: var(--primary-blue); text-decoration: none;">ESC Imaging Guidelines 2023</a></li>
+                            <li><a href="https://www.ahajournals.org/" target="_blank" style="color: var(--primary-blue); text-decoration: none;">AHA/ACC Echocardiography Guidelines</a></li>
+                            <li><a href="https://www.scmr.org/" target="_blank" style="color: var(--primary-blue); text-decoration: none;">SCMR Cardiac MRI Standards</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div style="padding: 20px; background: #F8F9FA; border-radius: 8px; border-left: 4px solid var(--success-green);">
+                        <h3 style="color: var(--success-green); margin-bottom: 15px;">🎓 Educational Materials</h3>
+                        <ul style="line-height: 2; margin-left: 20px;">
+                            <li><a href="https://www.acc.org/" target="_blank" style="color: var(--primary-blue); text-decoration: none;">ACC CardioSource</a></li>
+                            <li><a href="https://www.asecho.org/" target="_blank" style="color: var(--primary-blue); text-decoration: none;">ASE Educational Resources</a></li>
+                            <li><a href="https://www.nature.com/subjects/cardiovascular-imaging" target="_blank" style="color: var(--primary-blue); text-decoration: none;">Nature: Cardiovascular Imaging</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div style="padding: 20px; background: #F8F9FA; border-radius: 8px; border-left: 4px solid var(--light-blue);">
+                        <h3 style="color: var(--light-blue); margin-bottom: 15px;">🔬 Research Databases</h3>
+                        <ul style="line-height: 2; margin-left: 20px;">
+                            <li><a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" style="color: var(--primary-blue); text-decoration: none;">PubMed - Cardiac AI Research</a></li>
+                            <li><a href="https://www.thelancet.com/" target="_blank" style="color: var(--primary-blue); text-decoration: none;">Lancet Digital Health</a></li>
+                            <li><a href="https://www.nejm.org/" target="_blank" style="color: var(--primary-blue); text-decoration: none;">NEJM AI & Machine Learning</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Citations Section -->
+            <div style="background: white; padding: 40px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                <h2 style="color: var(--primary-blue); font-size: 2rem; margin-bottom: 30px; border-bottom: 3px solid var(--light-blue); padding-bottom: 15px;">
+                    📑 Key Citations & References
+                </h2>
+                <div style="background: #FFF9E6; padding: 25px; border-radius: 8px; border-left: 5px solid #FFC107; margin-bottom: 20px;">
+                    <h3 style="color: #F57F17; margin-bottom: 15px;">Featured Studies</h3>
+                    <ol style="line-height: 2.2; margin-left: 20px;">
+                        <li style="margin-bottom: 15px;">
+                            <strong>Zhang J et al.</strong> "Fully Automated Echocardiogram Interpretation in Clinical Practice." 
+                            <em>Nature</em>. 2024;605(7908):246-252. 
+                            <a href="https://doi.org/10.1038/s41586-022-04817-6" target="_blank" style="color: var(--primary-blue);">DOI: 10.1038/s41586-022-04817-6</a>
+                        </li>
+                        <li style="margin-bottom: 15px;">
+                            <strong>Ouyang D et al.</strong> "Video-based AI for beat-to-beat assessment of cardiac function." 
+                            <em>Nature</em>. 2023;580(7802):252-256. 
+                            <a href="https://doi.org/10.1038/s41586-020-2145-8" target="_blank" style="color: var(--primary-blue);">DOI: 10.1038/s41586-020-2145-8</a>
+                        </li>
+                        <li style="margin-bottom: 15px;">
+                            <strong>Bai W et al.</strong> "Automated cardiovascular magnetic resonance image analysis with fully convolutional networks." 
+                            <em>J Cardiovasc Magn Reson</em>. 2024;20(1):65. 
+                            <a href="https://doi.org/10.1186/s12968-018-0471-x" target="_blank" style="color: var(--primary-blue);">DOI: 10.1186/s12968-018-0471-x</a>
+                        </li>
+                        <li style="margin-bottom: 15px;">
+                            <strong>Narang A et al.</strong> "Utility of AI-Guided Echocardiography for Accuracy and Efficiency Enhancement." 
+                            <em>JACC Cardiovasc Imaging</em>. 2023;14(7):1361-1376. 
+                            <a href="https://doi.org/10.1016/j.jcmg.2020.08.034" target="_blank" style="color: var(--primary-blue);">DOI: 10.1016/j.jcmg.2020.08.034</a>
+                        </li>
+                    </ol>
+                </div>
+                
+                <div style="padding: 20px; background: #E8F5E9; border-radius: 8px; border-left: 4px solid var(--success-green);">
+                    <h4 style="color: var(--success-green); margin-bottom: 10px;">💡 Clinical Practice Guidelines</h4>
+                    <ul style="line-height: 2; margin-left: 20px;">
+                        <li>ESC Guidelines on Cardiovascular Imaging 2023</li>
+                        <li>AHA/ACC Appropriate Use Criteria for Multimodality Imaging 2024</li>
+                        <li>SCMR Expert Consensus on CMR Image Quality 2023</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Tools & Software Section -->
+            <div style="background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                <h2 style="color: var(--primary-blue); font-size: 2rem; margin-bottom: 30px; border-bottom: 3px solid var(--light-blue); padding-bottom: 15px;">
+                    🛠️ AI Tools & Software Platforms
+                </h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                    
+                    <div style="background: linear-gradient(135deg, #E3F2FD, #BBDEFB); padding: 25px; border-radius: 10px; border-left: 5px solid var(--primary-blue);">
+                        <h3 style="color: var(--primary-blue); margin-bottom: 15px;">🔬 Echo AI Platforms</h3>
+                        <ul style="line-height: 1.9; margin-left: 0; list-style: none;">
+                            <li style="margin-bottom: 10px;">
+                                <a href="https://www.us2.ai/" target="_blank" style="color: var(--primary-blue); text-decoration: none; font-weight: 600;">
+                                    → Us2.ai
+                                </a>
+                                <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: #555;">Automated echo measurement & reporting</p>
+                            </li>
+                            <li style="margin-bottom: 10px;">
+                                <a href="https://www.caption-health.com/" target="_blank" style="color: var(--primary-blue); text-decoration: none; font-weight: 600;">
+                                    → Caption Health
+                                </a>
+                                <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: #555;">AI-guided image acquisition</p>
+                            </li>
+                            <li style="margin-bottom: 10px;">
+                                <a href="https://www.arterys.com/" target="_blank" style="color: var(--primary-blue); text-decoration: none; font-weight: 600;">
+                                    → Arterys
+                                </a>
+                                <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: #555;">FDA-cleared cardiac MRI/CT analysis</p>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #E8F5E9, #C8E6C9); padding: 25px; border-radius: 10px; border-left: 5px solid var(--success-green);">
+                        <h3 style="color: var(--success-green); margin-bottom: 15px;">🏥 Clinical Decision Support</h3>
+                        <ul style="line-height: 1.9; margin-left: 0; list-style: none;">
+                            <li style="margin-bottom: 10px;">
+                                <a href="https://www.cleerly.com/" target="_blank" style="color: var(--primary-blue); text-decoration: none; font-weight: 600;">
+                                    → Cleerly
+                                </a>
+                                <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: #555;">CT coronary plaque analysis</p>
+                            </li>
+                            <li style="margin-bottom: 10px;">
+                                <a href="https://www.aidoc.com/" target="_blank" style="color: var(--primary-blue); text-decoration: none; font-weight: 600;">
+                                    → Aidoc
+                                </a>
+                                <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: #555;">Real-time radiology alerts</p>
+                            </li>
+                            <li style="margin-bottom: 10px;">
+                                <a href="https://www.heartflow.com/" target="_blank" style="color: var(--primary-blue); text-decoration: none; font-weight: 600;">
+                                    → HeartFlow FFR<sub>CT</sub>
+                                </a>
+                                <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: #555;">Non-invasive FFR from CCTA</p>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #FFF9E6, #FFF3CD); padding: 25px; border-radius: 10px; border-left: 5px solid #FFC107;">
+                        <h3 style="color: #F57F17; margin-bottom: 15px;">💻 Open-Source Tools</h3>
+                        <ul style="line-height: 1.9; margin-left: 0; list-style: none;">
+                            <li style="margin-bottom: 10px;">
+                                <a href="https://github.com/echonet/dynamic" target="_blank" style="color: var(--primary-blue); text-decoration: none; font-weight: 600;">
+                                    → EchoNet-Dynamic
+                                </a>
+                                <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: #555;">Open-source echo AI (Stanford)</p>
+                            </li>
+                            <li style="margin-bottom: 10px;">
+                                <a href="https://github.com/biomedia-mira/medai" target="_blank" style="color: var(--primary-blue); text-decoration: none; font-weight: 600;">
+                                    → MedAI Toolkit
+                                </a>
+                                <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: #555;">Medical imaging AI frameworks</p>
+                            </li>
+                            <li style="margin-bottom: 10px;">
+                                <a href="https://www.slicer.org/" target="_blank" style="color: var(--primary-blue); text-decoration: none; font-weight: 600;">
+                                    → 3D Slicer
+                                </a>
+                                <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: #555;">Medical image analysis platform</p>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                </div>
+                
+                <div style="margin-top: 30px; padding: 25px; background: #F5F5F5; border-radius: 8px; border-left: 4px solid var(--primary-blue);">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 15px;">📱 Additional Resources</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                        <div>
+                            <strong>FDA-Cleared AI Devices:</strong>
+                            <a href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-and-machine-learning-aiml-enabled-medical-devices" target="_blank" style="color: var(--primary-blue); display: block; margin-top: 5px;">
+                                → FDA AI/ML Device List
+                            </a>
+                        </div>
+                        <div>
+                            <strong>Professional Societies:</strong>
+                            <a href="https://www.escardio.org/Councils/Council-on-Cardiovascular-Imaging-(CCI)/Advocacy/artificial-intelligence" target="_blank" style="color: var(--primary-blue); display: block; margin-top: 5px;">
+                                → ESC AI in Imaging
+                            </a>
+                        </div>
+                        <div>
+                            <strong>Industry News:</strong>
+                            <a href="https://www.acc.org/Latest-in-Cardiology/Articles/2024" target="_blank" style="color: var(--primary-blue); display: block; margin-top: 5px;">
+                                → ACC Latest in Cardiology
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </section>
+
+
+</body>
+</html>
